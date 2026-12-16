@@ -1,0 +1,33 @@
+name: Bug report
+description: coldready reported something wrong or crashed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please replace real client domains with example.com names before posting.
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: coldready getexample.com --main-site example.com
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What coldready reported
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: A link to provider documentation helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: coldready version and Python version
+      placeholder: coldready 0.1.0, Python 3.12

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coldready"
+version = "0.1.0"
+description = "Check whether cold email sending domains are ready to send: MX, SPF, DKIM, DMARC and forwarding, with exact fixes."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Huseyin Ozturk" }]
+keywords = ["email", "deliverability", "spf", "dkim", "dmarc", "dns", "cold-email", "outbound", "agent-skills"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Communications :: Email",
+    "Topic :: Internet :: Name Service (DNS)",
+]
+dependencies = ["dnspython>=2.4"]
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]
+dev = ["pytest>=7", "openpyxl>=3.1"]
+
+[project.scripts]
+coldready = "coldready.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hus-art/coldready"
+Issues = "https://github.com/hus-art/coldready/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

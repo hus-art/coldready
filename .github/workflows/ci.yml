@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: python examples/offline_demo.py
+
+  live-smoke:
+    # Runs the real CLI against public domains to catch breakage in live DNS handling.
+    # Exit code 1 (findings) is fine; a crash or usage error is not.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Audit public domains
+        run: |
+          set +e
+          coldready gmail.com outlook.com github.com -o json > out.json
+          code=$?
+          set -e
+          cat out.json
+          python -c "import json; data = json.load(open('out.json')); assert len(data) == 3; print([d['verdict'] for d in data])"
+          test "$code" -le 1

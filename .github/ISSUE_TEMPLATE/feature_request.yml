@@ -1,0 +1,15 @@
+name: Feature or provider request
+description: Suggest a new check, provider or output format
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this catch or solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should coldready report it?
+      description: Include the exact fix you would want to see, and links to provider docs if relevant.

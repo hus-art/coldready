@@ -1,0 +1,4 @@
+# One sending domain per line. Lines starting with # are ignored.
+getexample.com
+tryexample.com
+examplehq.com
