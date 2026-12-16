@@ -13,15 +13,21 @@ DOMAIN          PROVIDER          MX  SPF   DKIM  DMARC  VERDICT
 --------------  ----------------  --  ----  ----  -----  -------------------
 getexample.com  Google Workspace  ok  ok    ok    ok     ready
 tryexample.com  Google Workspace  ok  ok    warn  warn   ready with warnings
-examplehq.com   Microsoft 365     ok  FAIL  FAIL  FAIL   not ready
+examplehq.com   Microsoft 365     ok  FAIL  warn  FAIL   not ready
+
+tryexample.com: ready with warnings
+  [warn] DKIM: DKIM selector 'google' uses a 1024-bit key. 2048-bit is the current standard.
+         fix: Generate a 2048-bit key with your provider and replace the record.
+  [warn] DMARC: DMARC has no rua= address, so you get no reports about who sends as you.
+         fix: Add rua, for example: v=DMARC1; p=none; rua=mailto:dmarc@tryexample.com
 
 examplehq.com: not ready
   [FAIL] SPF: 2 SPF records found. Only one is allowed, so SPF fails everywhere.
          fix: Replace them with one TXT record: v=spf1 include:spf.protection.outlook.com include:_spf.google.com include:sendgrid.net ~all
-  [FAIL] DKIM: No DKIM key at selector1._domainkey, selector2._domainkey. Mail from this domain is not signed.
-         fix: Microsoft Defender portal > Email authentication settings > DKIM: publish the two CNAME records ...
   [FAIL] DMARC: No DMARC record. Gmail and Yahoo require DMARC from bulk senders, and domains without it are trusted less.
          fix: Add TXT at _dmarc.examplehq.com: v=DMARC1; p=none; rua=mailto:dmarc@examplehq.com
+  [warn] DKIM: No DKIM key at selector1._domainkey, selector2._domainkey, the Microsoft 365 default. Either DKIM is not set up yet, or it uses a custom selector: rerun with --selector NAME to check it.
+         fix: Microsoft Defender portal > Email authentication settings > DKIM: publish the two CNAME records ...
 
 3 domain(s): 1 ready, 1 ready with warnings, 1 not ready.
 ```
@@ -48,7 +54,7 @@ pip install git+https://github.com/hus-art/coldready
 pip install "coldready[xlsx] @ git+https://github.com/hus-art/coldready"
 ```
 
-Requires Python 3.9+. The only required dependency is [dnspython](https://www.dnspython.org/).
+Requires Python 3.10+. The only required dependency is [dnspython](https://www.dnspython.org/).
 
 ## Usage
 
@@ -82,7 +88,7 @@ coldready -f domains.txt -o markdown > audit.md    # text, json, markdown or csv
 | Domain | domain does not exist in DNS | – |
 | MX | no MX records (replies bounce) | – |
 | SPF | missing; more than one record; more than 10 DNS lookups; `+all`; include points to a domain with no SPF; include loop; mailbox provider missing from SPF | 8–10 lookups; `?all`; no `all`; `ptr` used |
-| DKIM | expected selector for the detected provider missing; empty (revoked) key; unreadable key; RSA key under 1024 bits | 1024-bit key; no key found and provider unknown |
+| DKIM | a selector you named with `--selector` is missing; empty (revoked) key; unreadable key; RSA key under 1024 bits | 1024-bit key; provider's default selector missing; no key found at common selectors |
 | DMARC | missing; more than one record; invalid `p=`, `rua` or `pct` | no `rua` reporting address |
 | Redirect (optional) | – | website does not load, does not forward, or forwards to the wrong site |
 

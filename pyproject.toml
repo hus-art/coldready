@@ -7,7 +7,7 @@ name = "coldready"
 version = "0.1.0"
 description = "Check whether cold email sending domains are ready to send: MX, SPF, DKIM, DMARC and forwarding, with exact fixes."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Huseyin Ozturk" }]
 keywords = ["email", "deliverability", "spf", "dkim", "dmarc", "dns", "cold-email", "outbound", "agent-skills"]

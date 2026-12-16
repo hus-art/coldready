@@ -30,7 +30,7 @@ Tests use `FakeResolver`, an in-memory DNS resolver, so they never touch the net
 
 - Keep each pull request to one change.
 - Write messages for people who are not DNS experts: say what is wrong, why it matters for sending, and the exact fix.
-- Run `pytest` before you open the pull request; CI runs it on Python 3.9 to 3.13.
+- Run `pytest` before you open the pull request; CI runs it on Python 3.10 to 3.13.
 - Add a line under "Unreleased" in `CHANGELOG.md`.
 
 By contributing you agree that your work is released under the MIT License.

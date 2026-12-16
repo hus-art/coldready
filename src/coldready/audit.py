@@ -223,9 +223,14 @@ def _check_dkim(report: DomainReport, domain: str, resolver, provider: Optional[
     if not keys:
         if errors:
             report.add("dkim", ERROR, "Could not check DKIM: " + errors[0])
-        elif extra or expected:
-            names = ", ".join(f"{s}._domainkey" for s in [*extra, *expected])
-            report.add("dkim", FAIL, f"No DKIM key at {names}. Mail from this domain is not signed.", help_text)
+        elif extra:
+            names = ", ".join(f"{s}._domainkey" for s in extra)
+            report.add("dkim", FAIL, f"No DKIM key at {names}, the selector(s) you gave. "
+                       "Mail signed with that selector will fail DKIM.", help_text)
+        elif expected:
+            names = ", ".join(f"{s}._domainkey" for s in expected)
+            report.add("dkim", WARN, f"No DKIM key at {names}, the {provider.name} default. Either DKIM is not "
+                       "set up yet, or it uses a custom selector: rerun with --selector NAME to check it.", help_text)
         else:
             report.add("dkim", WARN, "No DKIM key found at common selectors. If your provider uses its own "
                        "selector, rerun with --selector NAME.", help_text)

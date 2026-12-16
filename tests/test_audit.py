@@ -104,7 +104,8 @@ def test_microsoft_detected_and_dkim_expected():
     report = audit_domain("trybrand.com", FakeResolver(records))
     assert report.provider == "Microsoft 365"
     dkim = [f for f in report.findings if f.check == "dkim"][0]
-    assert dkim.status == "fail" and "selector1._domainkey" in dkim.message
+    assert dkim.status == "warn" and "selector1._domainkey" in dkim.message
+    assert "--selector" in dkim.message
     assert statuses(report, "dmarc") == ["warn", "pass"]  # no rua
 
 
@@ -118,6 +119,15 @@ def test_unknown_provider_dkim_is_warning():
     assert report.provider is None
     assert statuses(report, "dkim") == ["warn"]
     assert report.verdict == "ready with warnings"
+
+
+def test_given_selector_missing_is_failure():
+    report = audit_domain("getacme.com", FakeResolver(google_domain()), AuditOptions(selectors=["nokey"]))
+    # the google default key still passes, but the selector the user named is reported missing
+    assert statuses(report, "dkim") == ["pass"]
+    empty = audit_domain("bare.com", FakeResolver({("MX", "bare.com"): [(1, "smtp.google.com")]}),
+                         AuditOptions(selectors=["nokey"]))
+    assert statuses(empty, "dkim") == ["fail"]
 
 
 def test_custom_selector():
